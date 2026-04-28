@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>在庫管理アプリ</title>
+
+<style>
+body {
+    font-family: sans-serif;
+    background: #f3f6fb;
+    padding: 30px;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+}
+
+h1 {
+    font-size: 36px;
+}
+
+h2 {
+    margin-top: 40px;
+}
+
+input, select {
+    padding: 6px;
+    font-size: 16px;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-gray { background:#eee; }
+.btn-green { background:#2ecc71; color:white; }
+.btn-blue { background:#3498db; color:white; }
+.btn-red { background:#e74c3c; color:white; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #eef2f6;
+}
+
+.history-box {
+    max-height: 260px;
+    overflow-y: scroll;
+    border: 1px solid #ddd;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>在庫管理アプリ</h1>
+
+<p>
+ログイン中：{{ session.user }}　
+<a href="/logout">ログアウト</a>
+</p>
+
+<!-- 商品追加 -->
+<form action="/add" method="post">
+商品名
+<input type="text" name="name" required>
+
+単位
+<select name="unit">
+<option value="本">本</option>
+<option value="個">個</option>
+<option value="袋">袋</option>
+<option value="箱">箱</option>
+</select>
+
+<button class="btn-gray">追加</button>
+</form>
+
+<!-- 商品一覧 -->
+<table>
+<tr>
+<th>id</th>
+<th>商品名</th>
+<th>在庫</th>
+<th>入庫・出庫</th>
+<th>履歴</th>
+<th>編集</th>
+<th>削除</th>
+</tr>
+
+{% for item in items %}
+<tr>
+<td>{{ item.id }}</td>
+<td>{{ item.name }}</td>
+<td>{{ item.stock }} {{ item.unit }}</td>
+
+<td>
+<form action="/stock/{{ item.id }}" method="post">
+<input type="number" name="amount" min="1" required>
+
+<select name="action">
+<option value="入庫">入庫</option>
+<option value="出庫">出庫</option>
+</select>
+
+<button class="btn-green">実行</button>
+</form>
+</td>
+
+<td>
+<a href="/?history_item_id={{ item.id }}">
+<button type="button" class="btn-gray">履歴</button>
+</a>
+</td>
+
+<td>
+<form action="/edit/{{ item.id }}" method="post">
+<input type="text" name="new_name" value="{{ item.name }}">
+<button class="btn-blue">変更</button>
+</form>
+</td>
+
+<td>
+<form action="/delete/{{ item.id }}" method="post">
+<button class="btn-red">削除</button>
+</form>
+</td>
+
+</tr>
+{% endfor %}
+</table>
+
+<!-- 履歴 -->
+<h2>入出庫履歴</h2>
+
+{% if selected_item %}
+<p>👉 {{ selected_item.name }} の履歴</p>
+{% else %}
+<p>👉 全商品の履歴</p>
+{% endif %}
+
+<div class="history-box">
+<table>
+<tr>
+<th>id</th>
+<th>商品名</th>
+<th>状態</th>
+<th>数</th>
+<th>担当者</th>
+<th>時間</th>
+</tr>
+
+{% for h in histories %}
+<tr>
+<td>{{ h.id }}</td>
+<td>{{ h.item_name }}</td>
+<td>{{ h.action }}</td>
+<td>{{ h.amount }}</td>
+<td>{{ h.staff }}</td>
+<td>{{ h.created_at }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+</div>
+
+</body>
+</html>
